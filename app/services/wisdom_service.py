@@ -52,15 +52,22 @@ def get_relevant_verse(keywords: list):
         }
     return None
 
-def synthesize_advice(user_text: str, user_age: int, verse_data: dict):
+def synthesize_advice(user_text: str, user_age: int, verse_data: dict, language: str = "English"):
     """Generate personalized spiritual response based on the verse and user situation."""
+    is_hindi = language.lower() == "hindi"
+    
     if not verse_data:
+        if is_hindi:
+            return {
+                "personalized_wisdom": "मैं यहाँ सुनने के लिए हूँ। हालाँकि मुझे अभी कोई विशेष श्लोक नहीं मिला, याद रखें कि हर चुनौती विकास का एक अवसर है।",
+                "reflection_question": "आज आप शांति पाने के लिए कौन सा छोटा कदम उठा सकते हैं?"
+            }
         return {
             "personalized_wisdom": "I am here to listen. While I couldn't find a specific verse right now, remember that every challenge is an opportunity for growth.",
             "reflection_question": "What is one small step you can take today to find peace?"
         }
 
-    prompt = ChatPromptTemplate.from_template(
+    prompt_content = (
         "You are a wise spiritual guide inspired by the Bhagavad Gita. "
         "The user says: '{user_text}' (User age: {user_age})\n\n"
         "Use this relevant Gita verse and its meaning to guide them:\n"
@@ -69,10 +76,23 @@ def synthesize_advice(user_text: str, user_age: int, verse_data: dict):
         "1. Explain how this verse applies to their specific situation.\n"
         "2. Adapt your tone to be suitable for a {user_age} year old.\n"
         "3. End with a single, deep reflection question.\n"
-        "Output format:\n"
-        "Wisdom: [Your advice]\n"
-        "Reflection: [The question]"
     )
+
+    if is_hindi:
+        prompt_content += (
+            "IMPORTANT: The user has requested Hindi. Provide your entire response ONLY in Hindi.\n"
+            "Output format:\n"
+            "Wisdom: [Your advice in Hindi]\n"
+            "Reflection: [The question in Hindi]"
+        )
+    else:
+        prompt_content += (
+            "Output format:\n"
+            "Wisdom: [Your advice in English]\n"
+            "Reflection: [The question in English]"
+        )
+
+    prompt = ChatPromptTemplate.from_template(prompt_content)
     
     chain = prompt | llm | StrOutputParser()
     response = chain.invoke({
@@ -82,26 +102,32 @@ def synthesize_advice(user_text: str, user_age: int, verse_data: dict):
         "verse_meaning": verse_data["metadata"]["meaning"]
     })
     
-    # Simple parsing of the response
+    # Parsing logic
     wisdom = ""
     reflection = ""
+    
     if "Wisdom:" in response and "Reflection:" in response:
         parts = response.split("Reflection:")
         wisdom = parts[0].replace("Wisdom:", "").strip()
         reflection = parts[1].strip()
     else:
         wisdom = response
-        reflection = "How can you apply this wisdom today?"
+        if is_hindi:
+            reflection = "आज आप इस ज्ञान को कैसे लागू कर सकते हैं?"
+        else:
+            reflection = "How can you apply this wisdom today?"
         
     return {
         "personalized_wisdom": wisdom,
         "reflection_question": reflection
     }
 
+
 def get_divine_guidance(user_input: dict):
     """Main function to orchestrate the Wisdom Engine."""
     text = user_input.get("text", "")
     age = user_input.get("age", 30)
+    language = user_input.get("language", "English")
     
     # Step 1: Analyze Intent
     keywords = analyze_user_struggle(text, age)
@@ -111,7 +137,7 @@ def get_divine_guidance(user_input: dict):
     verse_data = get_relevant_verse(keywords)
     
     # Step 3: Synthesize Advice
-    advice = synthesize_advice(text, age, verse_data)
+    advice = synthesize_advice(text, age, verse_data, language)
     
     # Combine results
     return {
@@ -120,3 +146,4 @@ def get_divine_guidance(user_input: dict):
         "personalized_wisdom": advice["personalized_wisdom"],
         "reflection_question": advice["reflection_question"]
     }
+
