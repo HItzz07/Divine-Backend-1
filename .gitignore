@@ -1,0 +1,37 @@
+# -----------------------
+# Python
+# -----------------------
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.pdb
+*.egg-info/
+*.egg
+*.log
+
+# -----------------------
+# Virtual Environment
+# -----------------------
+venv/
+env/
+.venv/
+ENV/
+
+# -----------------------
+# Environment / Secrets
+# -----------------------
+.env
+.env.*
+!.env.template     # keep the template
+
+# -----------------------
+# Chroma DB index folders
+# (your "chroma_db" folder should not be pushed)
+# -----------------------
+chroma_db/
+data/
+faiss_index/
+
+# -----------------------
+# Cache + Temporary + Debug

@@ -1,0 +1,15 @@
+Connecting...
+Creating collection...
+Traceback (most recent call last):
+  File "C:\Users\hites\Downloads\Backend\test_chroma_minimal.py", line 16, in <module>
+    minimal()
+  File "C:\Users\hites\Downloads\Backend\test_chroma_minimal.py", line 7, in minimal
+    collection = client.create_collection(name="test")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hites\Downloads\Backend\venv\Lib\site-packages\chromadb\api\client.py", line 183, in create_collection
+    model = self._server.create_collection(
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hites\Downloads\Backend\venv\Lib\site-packages\chromadb\api\rust.py", line 243, in create_collection
+    collection = self.bindings.create_collection(
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+chromadb.errors.InternalError: Collection [test] already exists
